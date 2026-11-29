@@ -1459,10 +1459,10 @@ def _require_write_path():
                 "queued": False,
                 "reason": "write_path_disabled",
                 "why": ENGINE.write.reason,
-                "how": "the write path opens only when box2/measurements.json holds "
-                       "backup_restore_verified: true (written by "
-                       "test_50_memory_write.py::test_backup_and_restore_verified) "
-                       "AND services.env MEMORY_WRITE_PATH_ENABLED is true",
+                "how": "the write path opens only when the write-gate file "
+                       "(MEMORY_GATE_FILE, default memory-write-gate.json at the "
+                       "repo root) holds backup_restore_verified: true "
+                       "AND MEMORY_WRITE_PATH_ENABLED is true",
             },
         )
     return ENGINE.write

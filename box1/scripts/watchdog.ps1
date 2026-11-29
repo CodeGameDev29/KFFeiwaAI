@@ -215,7 +215,7 @@ if (Test-Port $Port) {
         $st.last_result = "503"
         $next = [int]$st.consecutive_503 + 1
         if ($next -ge 2) {
-            # A second consecutive 503 counts only -MinSecondsBetween503Ticks after the first (header).
+            # A second consecutive 503 counts only -MinSecondsBetween503Ticks after the first.
             $first = ConvertFrom-Stamp ([string]$st.first_503_at)
             if (-not $first -or $first -gt (Get-Date).AddSeconds($ClockSkewToleranceSeconds)) {
                 $next = 1   # no usable first_503_at: this tick is the first 503
@@ -258,7 +258,7 @@ if (Test-Port $Port) {
         $st.consecutive_no_answer = [int]$st.consecutive_no_answer + 1
         $st.last_result = "no answer"
         Save-State $st
-        Log "port $Port open but /health did not answer within $HealthTimeoutSeconds s ($($h.Detail)) - $($st.consecutive_no_answer) consecutive tick(s); logged only, never restarted: a load in progress or a saturated HTTP pool looks the same (watchdog.ps1 header)"
+        Log "port $Port open but /health did not answer within $HealthTimeoutSeconds s ($($h.Detail)) - $($st.consecutive_no_answer) consecutive tick(s); logged only, never restarted: a load in progress or a saturated HTTP pool looks the same"
     } else {
         $st.consecutive_no_answer = 0
         $st.last_result = "HTTP $($h.Code)"
@@ -325,7 +325,7 @@ if (Test-Path $PrimaryLog) {
                     [Globalization.CultureInfo]::InvariantCulture)
             } catch { continue }
             # Inside the window AND not in the future: a future stamp means the
-            # clock moved, not that a launch is loading (see the header note).
+            # clock moved, not that a launch is loading.
             if ($when -gt $cutoff -and $when -le $horizon) { $recentLaunch = $when }
         }
     } catch { }

@@ -2,10 +2,11 @@
 
 **Counted with the embedding model's own tokenizer when it is on disk**, which it
 is: the encoders service pulls `Qwen/Qwen3-Embedding-0.6B` into
-`ENCODERS_MODEL_DIR` on first boot (default `models/encoders` at the repo root, a
-named volume in the quickstart) and reuses it afterwards, so the `tokenizer.json`
-is a local file and `tokenizers` (the Rust wheel — no torch, no CUDA, ~3 MB) reads
-it in milliseconds. Nothing is downloaded and nothing touches the network.
+`ENCODERS_MODEL_DIR` on first boot (default `models/encoders` at the repo root)
+and reuses it afterwards, so the `tokenizer.json` is a local file and `tokenizers` (the Rust wheel — no torch, no CUDA, ~3 MB) reads
+it in milliseconds. Nothing is downloaded and nothing touches the network. (The
+quickstart mounts that volume into the encoders service only, so its memory
+engine counts ~4 characters per token instead, and `/health` says so.)
 
 If that file is missing the chunker falls back to a **character approximation of
 4 characters per token** and `GET /health` says so in plain words

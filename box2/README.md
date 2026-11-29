@@ -8,7 +8,7 @@ The front door and the always-on half of the platform.
 | `gateway/w5_client_compat.py` | the client-compat hook: rewrites OpenAI-shaped requests into the shapes each backend accepts |
 | `memory/` | the memory engine: the write path (extract, dedup, adjudicate, store), recall, episodes, the document Q&A read graph - see `memory/README.md` |
 | `encoders/` | the embedding + rerank service - see `encoders/README.md` |
-| `webui/feiwa_memory_filter.py` | the Open WebUI function that injects recall into every turn (no model call) |
+| `webui/feiwa_memory_filter.py` | the Open WebUI function that injects recall into every turn (recall makes no model call; on a remember turn it asks the local 4B by default, valve `directive_mode`) |
 | `webui/feiwa_memory_panel.py`, `webui/openwebui_patch.py` | the memory panel and the Open WebUI install patch |
 | `tests/` | the offline gateway suite |
 

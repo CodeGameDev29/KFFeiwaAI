@@ -7,6 +7,7 @@ $log = "$RepoRoot\box4\logs\adapter.log"
 New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 if ((Test-Path $log) -and (Get-Item $log).Length -gt 50MB) { Move-Item $log "$log.1" -Force }
 $env:PYTHONUNBUFFERED = "1"
+# adapter.env holds lane settings, never secrets: every key=value in it is written to the log.
 $envFile = "$RepoRoot\adapter.env"
 if (Test-Path $envFile) {
     foreach ($line in Get-Content $envFile) {

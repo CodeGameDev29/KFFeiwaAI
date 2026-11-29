@@ -2810,7 +2810,7 @@ def memory_refusal(clause: str | None, sentence: str | None = None,
     S1-S3 and U5-U8 do not run - an explicit request to remember is kept,
     subject only to the guards and the task references; and on any turn a
     clause that states a durable fact about the user (`durable_about_user`)
-    is not refused by S1-S3 or U5-U8."""""
+    is not refused by S1-S3 or U5-U8."""
     durable = None
 
     def gives_way(rule: str) -> bool:
@@ -3130,9 +3130,9 @@ def sentence_for_quote_w9(quote: str, sentences: list[str]) -> str | None:
 #   "add these two PDFs about my background to your knowledge base, in addition to
 #    what you have in the KB right now"
 #
-# So a user can ask this platform in plain words to remember something about them,
-# be told it happened, and have the rules that make the store trustworthy guarantee
-# that it did not. That is what a directive turn is for.
+# Without a directive turn, a user could ask in plain words to remember something
+# about them, be told it happened, and still have the rules that make the store
+# trustworthy refuse it. A directive turn closes that gap, under the same guards.
 
 # The shapes that make a turn a directive. Matched against `norm_text` output —
 # letters, digits and single spaces — so punctuation, case and apostrophes never

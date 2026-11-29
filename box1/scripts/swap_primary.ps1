@@ -435,7 +435,7 @@ Say "  torch compile cache before launch: $cacheAtRun"
 $offOut = Invoke-Wsl 'stat -c %s ~/primary.log 2>/dev/null || echo 0'
 $logOffset = [long]0; [void][long]::TryParse(($offOut.out -split "`n")[-1].Trim(), [ref]$logOffset)
 Say "  ~/primary.log offset at launch: $logOffset bytes"
-# PORT CLEAR (header, step e): no socket of the old engine left on :8000 before /Run.
+# PORT CLEAR: no socket of the old engine left on :8000 before /Run.
 $sockProbe = @'
 ss -Htan '( sport = :8000 )' 2>/dev/null > /tmp/swap_primary_ss.$$ || echo SS_FAILED
 n=$(grep -vc '^LISTEN' /tmp/swap_primary_ss.$$)
