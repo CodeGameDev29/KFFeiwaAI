@@ -550,6 +550,8 @@ def test_a_chunked_audio_recording_reports_no_video_audio(fake_model, monkeypatc
     field about a modality it does not have."""
     if os.name == "nt":
         pytest.skip("the recording is sent as a file:// URL; the adapter's file-URL branch is POSIX (measured on Mac/Linux)")
+    if shutil.which("afconvert") is None:
+        pytest.skip("the adapter converts the recording with CoreAudio's afconvert (macOS only)")
     long_wav = MEDIA_DIR / "video_audio_long_probe.wav"
     if not long_wav.exists():
         with wave.open(str(long_wav), "wb") as w:

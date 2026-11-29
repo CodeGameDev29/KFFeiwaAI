@@ -1,8 +1,8 @@
 {
  "files": 118,
- "late_patches": 30,
+ "late_patches": 31,
  "manifest": "release-valid",
- "manifest_sha256": "bc0f2835829a529d8b5352df3688a4ae5a76423c3233db944b45bb6102edbfaf",
+ "manifest_sha256": "ade62ad34b80a0a13e5542ce7418473bae6f15160d76d2aca3120aa69c04b37b",
  "overlay_files": 27,
  "patches": 11,
  "selected": 94,
@@ -83,7 +83,7 @@
   "box3/tests/test_17_adapter_probe.py": "a3cb80acb9a55c91be8c6391763c26a1ca9c96cc97470800af7906924837bc34",
   "box3/tests/test_18_adapter_fixes.py": "95d540da1ada09df95c9dbffb328f52b2dec79decb0f8f6044fc6447d3a73409",
   "box3/tests/test_19_audio_length.py": "eb3512f4cfc492a9765e43cfbe8fa4b78d2311fd9e5ba495f3553fd6f2a78e16",
-  "box3/tests/test_21_video_audio.py": "4c5c37a8dafcf596c259c8ff4e8e9041b5026484c6a25a6d474223edd65d4d34",
+  "box3/tests/test_21_video_audio.py": "8b85a1fff0042d0c15044ec0149002e67f66ea2cf358a5f720c021e059aee2d7",
   "box3/tests/test_22_reasoning_effort.py": "80791c49cd239942b8754e46f56f65aa0be3a99efd68d87da20fa1ed79e43f5c",
   "box3/tests/test_24_max_tokens_clamp.py": "39d43a4a05cb4aa74cf379736120a329afc68f9d7cc5af769a8531ac080cdb0e",
   "box3/tests/test_25_video_audio_note.py": "fdf394f97d1bd595f2b7e9f081006a8992d50cafa29a1265e48c5a85f2b69064",
@@ -126,5 +126,5 @@
   "quickstart/services.env": "8fd4e0f7d704a5be77b85ea7143a9c608714608f8044bee6180f950383a170ef",
   "quickstart/smoke.py": "6c230c07e725991e9355ace989c37ae4a83a5d5204280c916205d2868c4fe1b8"
  },
- "source_commit": "30b92fd8cc3260343f332cae532c8862f33181a3"
+ "source_commit": "8a5751dab31b4652feb0d15d5e15c1a70e8772fd"
 }
