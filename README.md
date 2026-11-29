@@ -1,6 +1,6 @@
-# OpenSourceFeiwaAI
+# KFFeiwaAI
 
-OpenSourceFeiwaAI is a self-hosted AI platform: a 27B-class chat model at a
+KFFeiwaAI is a self-hosted AI platform: a 27B-class chat model at a
 262,144-token context, personal memory that follows you across chats, and
 image and video generation - all on hardware you already own, behind one
 OpenAI-compatible front door. Clients address role names (`primary`, `embed`,

@@ -1,8 +1,8 @@
 {
  "files": 118,
- "late_patches": 31,
+ "late_patches": 32,
  "manifest": "release-valid",
- "manifest_sha256": "ade62ad34b80a0a13e5542ce7418473bae6f15160d76d2aca3120aa69c04b37b",
+ "manifest_sha256": "f259dda64af7537ddd5ea7a6ecc09641e480d4bb600dd6e5067550bd44cc13de",
  "overlay_files": 27,
  "patches": 11,
  "selected": 94,
@@ -11,8 +11,8 @@
   "ARCHITECTURE.md": "b13764bc55c28de504018837c6d365d6b9b1122de67df1dae55ad2b59d38add4",
   "CONTRIBUTING.md": "3155ae3ef02bb72f85a5d5bd9c1fce469ee571df5285851e187d732e28ccbb74",
   "LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
-  "NOTICE": "320f99ebe52522d2ed31772fd1a513e9e2a2f3aafdba532366ae97e057fbfb31",
-  "README.md": "538191b1544b21562ccd11ec8021d1ade6e88686a9a8af2d3350830689052748",
+  "NOTICE": "5d17e0c7a96e60ff6d92356228db36e87d15decf7b27304473c1e291fa2b4e12",
+  "README.md": "2db9d3a10c1e934c7275e05d1618c8f5bb3a0b2bb35e57399b8aee34f4e86f69",
   "box1/README.md": "eb3fe68c582238501f3743777ee6f71b2d2891a5cf278838f0faaa98a6a03d51",
   "box1/chat_template.primary.jinja": "e3aa38d98845d93d87f69198141247f35778fd1431204291a8be400cc0885a0d",
   "box1/ninfer/README.md": "54cfe4d72dc90c8e733144f6abcb134a81039da4271a4ecf893acf26a7d6cf50",
@@ -59,8 +59,8 @@
   "box2/tests/fixtures/w5/bl42/capture/c04_stream.sse.bin": "0dcf2a8e808a9805d7935a533f02c2d7869b9168ab637096de4bf9fcdda68c2d",
   "box2/tests/fixtures/w5/text-tool-call/a7_text_tool_calls.json": "09c48b62f2a505484c22394457d62717c6f22358ed6f0579c83e1d5f1a3a3c7e",
   "box2/tests/test_13_w5_client_compat.py": "640ee2171fb3179c15342378c986f3e24033fd4e816ac58c1d5361ffefbe2cb4",
-  "box2/webui/feiwa_memory_filter.py": "0a5eb4f500ecbbbdd8353bded041467a9afb71dc82476a1d9a827b4d874fbf5d",
-  "box2/webui/feiwa_memory_panel.py": "efe707fdb4b08d8a7a4cd71a7bb7482803e657874cdb6ca04dd56a40df0a9c3a",
+  "box2/webui/feiwa_memory_filter.py": "b30435f44a431a15ec6f7e7a66a4e86b02066919168706199766fa5cb786a5bf",
+  "box2/webui/feiwa_memory_panel.py": "7e5311bfe9da46f983059306abbe5a00ca1eb2b527b4be35db956d01e42981c9",
   "box2/webui/openwebui_patch.py": "23ab2dd2d2983aa4fac9e74be2e62a34fc9b6051e22feabb46bec0967d1eb192",
   "box3/README.md": "0030792aae980c19e1fd94d8804eb8e43666e5d9388f6aa910055f40b341a259",
   "box3/adapter/engine.py": "a6d3f91ade3c2ca279907d5d155bfcb2ce96ea84654ab061d631e8ee06f7e884",
@@ -126,5 +126,5 @@
   "quickstart/services.env": "8fd4e0f7d704a5be77b85ea7143a9c608714608f8044bee6180f950383a170ef",
   "quickstart/smoke.py": "6c230c07e725991e9355ace989c37ae4a83a5d5204280c916205d2868c4fe1b8"
  },
- "source_commit": "8a5751dab31b4652feb0d15d5e15c1a70e8772fd"
+ "source_commit": "9955a37b5249f630fe0aa61c95c144022aa252e9"
 }

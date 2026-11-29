@@ -1,6 +1,6 @@
 """
 title: Feiwa Memory
-author: OpenSourceFeiwaAI
+author: KFFeiwaAI
 version: 1.16.0
 license: Apache-2.0
 required_open_webui_version: 0.11.0
