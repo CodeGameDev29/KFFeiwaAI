@@ -1,0 +1,23 @@
+# The memory engine, as one container.
+#
+# The export puts the module at box2/memory; this image wraps that exact
+# module with its pinned requirements. CPU only: the engine never loads a
+# model itself (embedding and rerank live in the encoders container), so no
+# torch here.
+#
+# services.env and the write-gate file are mounted by the compose file at
+# the paths the module's config expects (/app/services.env beside the
+# module; the gate path is set with MEMORY_GATE_FILE).
+
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY box2/memory/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+COPY box2/memory/ /app/memory/
+
+EXPOSE 8400
+
+CMD ["python", "-m", "memory.main"]

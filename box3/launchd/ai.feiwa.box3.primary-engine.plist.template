@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>ai.feiwa.box3.primary-engine</string>
+  <!-- Engine for the Box 3 `primary` replica (Qwen3.8-27B-4bit MLX).
+       WARM: - -model preloads the
+       weights at start and the adapter runs no idle unload (ENGINE_IDLE_UNLOAD_S=0). Measured beside
+       omni under memguard: a 48K prefill with an omni image call during it peaked at
+       44.4 GiB wired; 64K tripped the guard with omni hot, so the adapter ceiling is 49152. The
+       cold-standby shape (no - -model, unload after 900 s, 32K) is the rollback. Same engine.py as
+       omni (per-request peak memory), and never - -kv-bits. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PY__</string><string>__REPO__/box3/adapter/engine.py</string>
+    <string>--model</string><string>__PRIMARY_MODEL_DIR__</string>
+    <string>--host</string><string>127.0.0.1</string>
+    <string>--port</string><string>8004</string>
+    <!-- 512, not omni's 2048: peak prefill memory grows 97 KB/token instead of
+         142 at the same 230 tok/s (the design review). -->
+    <string>--prefill-step-size</string><string>512</string>
+    <string>--log-level</string><string>INFO</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>__HOME__</string>
+    <key>PATH</key><string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+    <key>MLX_VLM_TOKEN_QUEUE_TIMEOUT</key><string>3600</string>
+    <!-- APC toggle (install_service.sh PRIMARY_APC=0|1, default 0): mlx-vlm 0.6.17 automatic prefix
+         caching. Qwen3.8 is hybrid, so APC runs in "exact" mode: one whole-prompt snapshot (prompt minus
+         a 16-token guard) reused only by a prompt that starts with it, held in unified memory. 2 entries, not 1:
+         every prefill stores the len-16 checkpoint AND then the full prompt, and with 1 entry the full prompt
+         evicts the checkpoint - the only one a next turn can match (measured 2026-10-23: 4 stores, 0 hits). -->
+    <key>APC_ENABLED</key><string>__PRIMARY_APC__</string>
+    <key>APC_EXACT_CACHE_ENTRIES</key><string>2</string>
+  </dict>
+  <key>WorkingDirectory</key><string>__BOX3_HOME__</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>15</integer>
+  <key>StandardOutPath</key><string>__BOX3_HOME__/logs/primary-engine.log</string>
+  <key>StandardErrorPath</key><string>__BOX3_HOME__/logs/primary-engine.log</string>
+  <key>ProcessType</key><string>Interactive</string>
+  __USERNAME__
+</dict>
+</plist>

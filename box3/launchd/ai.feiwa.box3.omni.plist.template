@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>ai.feiwa.box3.omni</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PY__</string><string>-m</string><string>uvicorn</string><string>main:app</string>
+    <string>--app-dir</string><string>__REPO__/box3/adapter</string>
+    <string>--host</string><string>0.0.0.0</string>
+    <string>--port</string><string>8001</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>__HOME__</string>
+    <key>PATH</key><string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+    <key>ENGINE_URL</key><string>http://127.0.0.1:8002</string>
+    <key>OMNI_ENGINE_MODEL</key><string>__MODEL_DIR__</string>
+  </dict>
+  <key>WorkingDirectory</key><string>__BOX3_HOME__</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>__BOX3_HOME__/logs/adapter.log</string>
+  <key>StandardErrorPath</key><string>__BOX3_HOME__/logs/adapter.log</string>
+  <!-- Interactive, like the engines: without it launchd runs this at Utility QoS (priority 20)
+       and under fleet load the event loop is descheduled long enough that the adapter's own 5 s
+       engine probe times out - 17 false engine="down" in 25 min of polling, 2026-09-14. -->
+  <key>ProcessType</key><string>Interactive</string>
+  __USERNAME__
+</dict>
+</plist>

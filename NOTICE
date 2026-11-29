@@ -1,0 +1,133 @@
+OpenSourceFeiwaAI
+Copyright 2026 The OpenSourceFeiwaAI authors
+
+This project is licensed under the Apache License 2.0 (see the LICENSE file).
+
+Model provenance
+================
+
+No model weights are shipped with this repository. The configs, service
+scripts and workflow files name the models they expect; each entry below
+gives the repository, the revision and the file sha256 where the source tree
+records them. A licence entry is either the model's Hugging Face card value
+(field `cardData.license`, fetched from the Hugging Face API on 2026-11-28)
+or the licence the source tree itself records; where the source tree records
+no licence, the entry says `not recorded in this export`, and where a card
+could not be fetched, `not checked`.
+
+Chat - the `primary` role (see box1/ninfer/README.md)
+
+- The stock NVFP4 build of `Qwen/Qwen3.8-27B`: `neroued/Qwen3.8-27B-nvfp4-NInfer`
+  @ `a107ba1b5b0609d9ca90d5ed61439f5f5cc7d64d`, base `Qwen/Qwen3.8-27B` @
+  `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`, file `qwen3_8_27b_nvfp4.ninfer`
+  (sha256 `74d2c57145e6ff11d1d2faa79594477f9bc903a611af1fb20218189fbbb77d82`).
+  Licence per the record: Apache-2.0 (the official build); the `Qwen/Qwen3.8-27B`
+  base card at that revision: apache-2.0 (field `cardData.license`, fetched from
+  the Hugging Face API on 2026-11-29).
+- The `primary` replica on box3 (4-bit MLX): `mlx-community/Qwen3.8-27B-4bit` @
+  `10c35caafbb80f7dc6a7a432cdd11af10a6d4818` (base `Qwen/Qwen3.8-27B`). Licence
+  per the card at that revision: apache-2.0 (fetched the same way, 2026-11-29).
+- `nvidia/Qwen3.6-27B-NVFP4` - the previous serving artifact, the rollback that
+  box1/scripts/swap_primary.ps1's usage example names (`serving.qwen3.6.env`).
+  Revision: not recorded in the export. Licence per the card: apache-2.0.
+
+Small local models (quickstart defaults; the `primary`/`extraction` roles)
+
+- `qwen3:4b` - the Ollama build of `Qwen/Qwen3-4B`. Revision: not recorded in
+  the export. Licence of the upstream card: apache-2.0.
+
+Encoders (the `embed` role and the memory engine's rerank calls)
+
+- `Qwen/Qwen3-Embedding-0.6B` (1024-dim embeddings). Revision: not recorded
+  in the export. Licence per the card: apache-2.0.
+- `Qwen/Qwen3-Reranker-0.6B` (cross-encoder rerank). Revision: not recorded
+  in the export. Licence per the card: apache-2.0.
+
+Omni (the `omni` role; box3/scripts/setup_omni.sh)
+
+- The stock 4-bit MLX build: `mlx-community/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-4bit`
+  @ `736a5aca22c2183bfb04534739fc8a6cd8422810`. Licence per the card: other
+  (the card names the nvidia-open-model-agreement).
+
+Generation (the `image*` and `video` roles; file names as recorded in
+box4/workflows/*.json - no file sha256 is recorded for these in the export)
+
+- `image` lane, Qwen-Image-2.1 (stock `Qwen/Qwen-Image-2.1`):
+  - `qwen_image_2.1_int8_convrot.safetensors` (the int8 DiT; upstream
+    `Comfy-Org/Qwen-Image-2.1` @ `a8342359c61979b06a8dafb1a47991fe1f30e994`;
+    no sha256 or size is recorded for this file in the export). Licence per
+    the card: other - the Qwen Research licence, free for non-commercial use
+    only.
+  - `qwen3vl_8b_int8_convrot.safetensors` (the int8 text/visual encoder; the
+    stock Qwen3-VL 8B text encoder, int8 convrot repack, upstream
+    `Comfy-Org/Qwen-Image-2.1` @ `a8342359c61979b06a8dafb1a47991fe1f30e994`).
+    Licence per the card: other - the Qwen Research licence, free for
+    non-commercial use only.
+  - `qwen_image_2.1_vae_bf16.safetensors` (VAE; upstream
+    `Comfy-Org/Qwen-Image-2.1` @ `a8342359c61979b06a8dafb1a47991fe1f30e994`,
+    licence per the record: other - the Qwen Research licence, free for
+    non-commercial use only)
+  The `image` lane's default weights are therefore for non-commercial use.
+- `image-sdxl-fast` lane:
+  - `RealVisXL_V5.0_fp16.safetensors` (RealVisXL V5.0 fp16; upstream
+    `SG161222/RealVisXL_V5.0`, openrail++)
+  - `sdxl_lightning_8step_lora.safetensors` (8-step Lightning LoRA;
+    `ByteDance/SDXL-Lightning`, openrail++)
+- `image-logo` lane: `LogoRedmondV2-Logo-LogoRedmAF.safetensors`
+  (`artificialguybr/LogoRedmond-LogoLoraForSDXL-V2`,
+  creativeml-openrail-m), over `sd_xl_base_1.0.safetensors`
+  (`stabilityai/stable-diffusion-xl-base-1.0`, openrail++).
+- `image-icons` lane: `IconsRedmond.safetensors`
+  (`artificialguybr/IconsRedmond-IconsLoraForSDXL`,
+  creativeml-openrail-m), over `sd_xl_base_1.0.safetensors`.
+- The SDXL lanes use each checkpoint's own CLIP-L/CLIP-G: the `clip` inputs of
+  the graph's CLIP chain point at `["1", 1]` (the checkpoint loader's own CLIP
+  output), so no separate encoder file is needed. An optional refusal-direction
+  -ablated encoder pair (`*_clip_l_abl*.safetensors` / `*_clip_g_abl*.safetensors`,
+  built locally from each checkpoint's own CLIP; openrail++ via the checkpoint)
+  is in the "Alternative builds" section.
+- `video` lane, Wan 2.2 TI2V-5B:
+  - `wan2.2_ti2v_5B_fp16.safetensors` and `wan2.2_vae.safetensors`
+    (`Wan-AI/Wan2.2-TI2V-5B`, apache-2.0)
+  - `umt5_xxl_fp8_e4m3fn_scaled.safetensors` (the text encoder; an FP8 repack
+    of `google/umt5-xxl`, apache-2.0 - the repack's own card: not checked)
+
+Alternative builds (the abliterated / uncensored / heretic variants - not the
+defaults; each is a short swap - a key or two in the named file, the two
+image-lane workflow files, or the SDXL node rewire)
+
+The defaults above are the stock base models. These are the previous defaults,
+kept for those who want them; to use one, change the named settings in the env
+file or workflow file it appears in. None of them makes the image lane
+commercial (the stock image defaults above are the Qwen Research licence,
+non-commercial).
+
+- `primary` (the abliterated NVFP4 NInfer build, the previous default): from
+  the BF16 source `huihui-ai/Huihui-Qwen3.8-27B-abliterated` @
+  `d42ca8978c5a66e92c3446d46e8adfe03ef692ff` (apache-2.0) or the published
+  `lyf/Qwen3.8-27B-Huihui-Abliterated-NInfer-NVFP4` @
+  `181446902fc777c479749e98cf2abf2250263a8d` (apache-2.0); the previous
+  default's serving artifact was `qwen3_8_27b_nvfp4.own.v3.ninfer` (sha256
+  `6c4cc71c2a177c4b37a92a4feee930bd611d08068dae44a66ca588764144f6dc`).
+  Swap: the `MODEL_ARTIFACT` / `NINFER_MODEL` keys of box1's serving env file
+  (`box1/serving.env`; the box1 scripts that read it ship in this repository,
+  the env file itself does not).
+- `primary` replica on box3 (the abliterated 4-bit MLX):
+  `Huihui-Qwen3.8-27B-abliterated-4bit` (the 4-bit conversion of the BF16
+  build named above, made on box3; licence: not recorded in this export).
+  Swap: `PRIMARY_MODEL_DIR` in box3/scripts/install_service.sh.
+- `omni` (the abliterated 4-bit MLX):
+  `divinetribe/Nemotron-3-Nano-Omni-30B-Abliterated-MM-4bit` @
+  `c4d2b9ba1545b77de2e01ab29107f3658e0500ab` (other). Swap: `OMNI_MODEL_REPO` /
+  `OMNI_MODEL_REVISION` in box3/scripts/setup_omni.sh.
+- `image` lane (the Noct-Q V4 int8 DiT + the Heretic encoder):
+  `NoctQ_V4_int8_convrot.safetensors` (upstream
+  `Noctaluna/Noct-Q-Uncensored-Qwen-Image-2.1` @ `a81b9af51120a78e285e57906f2250a2a02080e9`,
+  Qwen Research licence) and `qwen3vl_8b_int8_convrot_heretic.safetensors`
+  (upstream `pottokao/Qwen-Image-2.1-Text-Encoder-Heretic-int8-convrot` @
+  `033b4bf23f8816b22c065309bc9b349953193978`, apache-2.0). Swap: the
+  `unet_name` / `clip_name` of box4/workflows/qwen_image21_*.json.
+- SDXL text encoders (the six locally built `*_clip_l_abl*.safetensors` /
+  `*_clip_g_abl*.safetensors`, refusal-direction ablation of each checkpoint's
+  own CLIP; openrail++ via the checkpoint). Swap: re-add the DualCLIPLoader
+  node `20` to the sdxl_* workflows.

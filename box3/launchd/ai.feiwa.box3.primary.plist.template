@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>ai.feiwa.box3.primary</string>
+  <!-- The Box 3 `primary` replica endpoint, http://box3:8003/v1 (the design review): the
+       same adapter as omni, second instance, configured entirely by the environment below. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PY__</string><string>-m</string><string>uvicorn</string><string>main:app</string>
+    <string>--app-dir</string><string>__REPO__/box3/adapter</string>
+    <string>--host</string><string>0.0.0.0</string>
+    <string>--port</string><string>8003</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>__HOME__</string>
+    <key>PATH</key><string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+    <key>ENGINE_URL</key><string>http://127.0.0.1:8004</string>
+    <key>OMNI_ENGINE_MODEL</key><string>__PRIMARY_MODEL_DIR__</string>
+    <key>OMNI_MODEL_NAME</key><string>primary</string>
+    <key>OMNI_CHUNKING</key><string>0</string>
+    <key>OMNI_DEFAULT_THINKING</key><string>1</string>
+    <key>OMNI_FORCE_REASONING_EFFORT</key><string>xhigh</string>
+    <key>OMNI_MAX_CONTEXT</key><string>__PRIMARY_MAX_CONTEXT__</string>
+    <key>OMNI_MAX_INFLIGHT</key><string>__PRIMARY_MAX_INFLIGHT__</string>
+    <key>ENGINE_IDLE_UNLOAD_S</key><string>__PRIMARY_IDLE_UNLOAD_S__</string>
+    <key>ADAPTER_MODEL_DESCRIPTION</key><string>__PRIMARY_MODEL_LABEL__ on box3 - warm second server beside Box 1's primary; degraded speed and context</string>
+  </dict>
+  <key>WorkingDirectory</key><string>__BOX3_HOME__</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>__BOX3_HOME__/logs/primary-adapter.log</string>
+  <key>StandardErrorPath</key><string>__BOX3_HOME__/logs/primary-adapter.log</string>
+  <!-- Interactive, like the engines: without it launchd runs this at Utility QoS (priority 20)
+       and under fleet load the event loop is descheduled long enough that the adapter's own 5 s
+       engine probe times out - 17 false engine="down" in 25 min of polling, 2026-09-14. -->
+  <key>ProcessType</key><string>Interactive</string>
+  __USERNAME__
+</dict>
+</plist>

@@ -1,0 +1,42 @@
+data: {"choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"The"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" user wants me"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" to make two independent"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" tool calls in one"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" turn:\n1"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":". Read the"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" file /proj/"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"README.md\n2"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":". Run the Bash"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" command `git status"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" --short`\n\n"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"Since these are independent"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":", I'll"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" make both calls in"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" the same block."},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"\n"},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"tool_calls":[{"function":{"arguments":"{\"file_path\":\"/proj/README.md\"}","name":"Read"},"id":"call_cc4727262b817212","index":0,"type":"function"},{"function":{"arguments":"{\"command\":\"git status --short\",\"description\":\"Show working tree status in short format\"}","name":"Bash"},"id":"call_a081201f1af333bd","index":1,"type":"function"}]},"finish_reason":null,"index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{},"finish_reason":"tool_calls","index":0,"logprobs":null}],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[],"created":1792017040,"id":"chatcmpl-22b142e4b85b1953","model":"primary","object":"chat.completion.chunk","timings":{"cache_n":0,"draft_n":108,"draft_n_accepted":100,"predicted_ms":568.834115,"predicted_n":134,"predicted_per_second":233.81157439897922,"predicted_per_token_ms":4.276948233082707,"prompt_ms":317.218037,"prompt_n":578,"prompt_per_second":1822.0905893822173,"prompt_per_token_ms":0.5488201332179931},"usage":{"completion_tokens":134,"completion_tokens_details":{"reasoning_tokens":56},"prompt_tokens":578,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":712}}
+
+data: [DONE]
+

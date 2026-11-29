@@ -1,0 +1,60 @@
+# LiteLLM quickstart config: the three role names the platform expects,
+# reduced from the running gateway's config.
+#
+#   primary     the chat model - any OpenAI-compatible server (vLLM, Ollama,
+#               llama.cpp server); set PRIMARY_BASE_URL / PRIMARY_MODEL in .env
+#   extraction  the memory engine's write path; the default in .env.example is
+#               qwen3:4b
+#   embed       the encoders container in this compose project (no model of
+#               its own to name: the container IS the embedding service)
+#
+# Every key comes from the environment (os.environ/...), so no value in this
+# file is a secret. LiteLLM resolves only WHOLE values written as
+# os.environ/NAME (never ${NAME}, and never a prefix plus a variable), so the
+# compose file builds PRIMARY_LITELLM_MODEL / EXTRACTION_LITELLM_MODEL as
+# openai/<the model name from .env>. The client-compat callback is loaded from the directory of
+# this config file: the compose file mounts box2/gateway/w5_client_compat.py
+# beside it.
+
+model_list:
+  - model_name: primary
+    litellm_params:
+      model: os.environ/PRIMARY_LITELLM_MODEL
+      api_base: os.environ/PRIMARY_BASE_URL
+      api_key: os.environ/PRIMARY_API_KEY
+    model_info:
+      max_input_tokens: 32768
+    timeout: 300
+
+  - model_name: extraction
+    litellm_params:
+      model: os.environ/EXTRACTION_LITELLM_MODEL
+      api_base: os.environ/EXTRACTION_BASE_URL
+      api_key: os.environ/EXTRACTION_API_KEY
+    model_info:
+      max_input_tokens: 32768
+    timeout: 300
+
+  - model_name: embed
+    litellm_params:
+      model: openai/embed
+      api_base: http://encoders:8300/v1
+      api_key: os.environ/ENCODERS_API_KEY
+    model_info:
+      mode: embedding
+      max_input_tokens: 8192
+      output_vector_size: 1024
+    timeout: 120
+
+litellm_settings:
+  telemetry: false
+  drop_params: true
+  turn_off_message_logging: true
+  request_timeout: 600
+  set_verbose: false
+  callbacks:
+    - w5_client_compat.handler
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  background_health_checks: false

@@ -1,0 +1,686 @@
+{
+ "source": "a7 smoke run (recorded)",
+ "note": "verbatim assistant text blocks (Claude Code 2.1.301 subagent transcripts) whose text is a tool call in Box 1's template format; `offered` = the tool names of that request; `schemas` = their input_schema as Claude Code sent them",
+ "hits": [
+  {
+   "run": "invoicing-P-1",
+   "transcript": "<a7-smoke>/invoicing-P-1/transcripts\\C--work-invoicing-night-01-invoicing-run-p-proj\\10586528-03d7-48fe-a51b-eeeafaeaf5a4\\subagents\\agent-a5e2b73148e969855.jsonl",
+   "line": 191,
+   "model": "feiwa-judge",
+   "stop_reason": "end_turn",
+   "output_tokens": 1929,
+   "offered": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash"
+   ],
+   "schemas": {
+    "Read": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "file_path": {
+       "description": "The absolute path to the file to read",
+       "type": "string"
+      },
+      "offset": {
+       "description": "The line number to start reading from. Only provide if the file is too large to read at once",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "limit": {
+       "description": "The number of lines to read. Only provide if the file is too large to read at once.",
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
+      },
+      "pages": {
+       "description": "Page range for PDF files (e.g., \"1-5\", \"3\", \"10-20\"). Only applicable to PDF files. Maximum 20 pages per request.",
+       "type": "string"
+      },
+      "allow_large": {
+       "description": "Set to true to read a text file, or a line range of one, that is over the usual size limits, up to what still fits in your context. Only use this when you genuinely need all of it or the user asked for the whole file; otherwise read it in parts with offset and limit, or search it.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "file_path"
+     ],
+     "additionalProperties": false
+    },
+    "Grep": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The regular expression pattern to search for in file contents",
+       "type": "string"
+      },
+      "path": {
+       "description": "File or directory to search in (rg PATH). Defaults to current working directory.",
+       "type": "string"
+      },
+      "glob": {
+       "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob",
+       "type": "string"
+      },
+      "output_mode": {
+       "description": "Output mode: \"content\" shows matching lines (supports -A/-B/-C context, -n line numbers, head_limit), \"files_with_matches\" shows file paths (supports head_limit), \"count\" shows match counts (supports head_limit). Defaults to \"files_with_matches\".",
+       "type": "string",
+       "enum": [
+        "content",
+        "files_with_matches",
+        "count"
+       ]
+      },
+      "-B": {
+       "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-A": {
+       "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-C": {
+       "description": "Alias for context.",
+       "type": "number"
+      },
+      "context": {
+       "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-n": {
+       "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise. Defaults to true.",
+       "type": "boolean"
+      },
+      "-i": {
+       "description": "Case insensitive search (rg -i)",
+       "type": "boolean"
+      },
+      "-o": {
+       "description": "Print only the matched (non-empty) parts of each matching line, one match per output line (rg -o / --only-matching). Requires output_mode: \"content\", ignored otherwise. Defaults to false.",
+       "type": "boolean"
+      },
+      "type": {
+       "description": "File type to search (rg --type). Common types: js, py, rust, go, java, etc. More efficient than include for standard file types.",
+       "type": "string"
+      },
+      "head_limit": {
+       "description": "Limit output to first N lines/entries, equivalent to \"| head -N\". Works across all output modes: content (limits output lines), files_with_matches (limits file paths), count (limits count entries). Defaults to 250 when unspecified. Pass 0 for unlimited (use sparingly — large result sets waste context).",
+       "type": "number"
+      },
+      "offset": {
+       "description": "Skip first N lines/entries before applying head_limit, equivalent to \"| tail -n +N | head -N\". Works across all output modes. Defaults to 0.",
+       "type": "number"
+      },
+      "multiline": {
+       "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall). Default: false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Glob": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The glob pattern to match files against",
+       "type": "string"
+      },
+      "path": {
+       "description": "The directory to search in. If not specified, the current working directory will be used. IMPORTANT: Omit this field to use the default directory. DO NOT enter \"undefined\" or \"null\" - simply omit it for the default behavior. Must be a valid directory path if provided.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Bash": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "command": {
+       "description": "The command to execute",
+       "type": "string"
+      },
+      "timeout": {
+       "description": "Optional timeout in milliseconds (max 600000 for a foreground command)",
+       "type": "number"
+      },
+      "description": {
+       "description": "Clear, concise description of what this command does in active voice. Never use words like \"complex\" or \"risk\" in the description - just describe what it does.\n\nSay what the command does in plain words: do not echo the command's text, its flags, or file paths - the user reads this description, often without seeing the command.\n\nFor simple commands (git, npm, standard CLI tools), keep it brief (5-10 words):\n- ls → \"List files in current directory\"\n- git status → \"Show working tree status\"\n- npm install → \"Install package dependencies\"\n\nFor commands that are harder to parse at a glance (piped commands, obscure flags, etc.), add enough context to clarify what it does:\n- find . -name \"*.tmp\" -exec rm {} \\; → \"Find and delete all .tmp files recursively\"\n- git reset --hard origin/main → \"Discard all local changes and match remote main\"\n- curl -s url | jq '.data[]' → \"Fetch JSON from URL and extract data array elements\"",
+       "type": "string"
+      },
+      "dangerouslyDisableSandbox": {
+       "description": "Set this to true to dangerously override sandbox mode and run commands without sandboxing.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "command"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "text": "<tool_call>\n<function=Write>\n<parameter=file_path>\nC:\\work\\invoicing\\night-01\\invoicing-run-p\\proj\\.prefixcheck\\probe.py\n</parameter>\n<parameter=content>\nimport datetime as dt\nfrom decimal import Decimal\nfrom invoicing import Customer, Invoice, LineItem, Money, compute, credit_note\nfrom invoicing.parse import invoice_to_dict, invoice_from_dict\n\n\ndef make(lines, currency=\"EUR\", region=\"DE\"):\n    return Invoice(\"INV-1\", dt.date(2026, 1, 5), Customer(\"K\", \"DE\"), currency, region, lines)\n\n\ndef li(desc, qty, price, cat=\"standard\", discount=None, currency=\"EUR\", fixed_net=None):\n    return LineItem(desc, Decimal(qty), Money(price, currency), cat, discount, fixed_net)\n\n\n# 1. whole-line credit of tiered-discount line: refund exactly what was charged\ninv = make([li(\"Filter\", \"10\", \"4.20\", discount={\"type\": \"tiered\", \"tiers\": [[\"10\", \"10\"], [\"50\", \"15\"]]})])\ncharged = compute(inv)\nnote = credit_note(inv, {0: \"10\"}, \"CN-1\")\nr = compute(note).lines[0]\nprint(\"1 whole-line:\", r.net, r.tax, r.total, \"| charged:\", charged.lines[0].net, charged.lines[0].tax,\n      charged.lines[0].total)\nassert r.net == -charged.lines[0].net and r.tax == -charged.lines[0].tax and r.total == -charged.lines[0].total\n\n# 2. negative-net half-way tax: charge net 1.50 @19% -> 0.285 rounds 0.29;\n#    credit whole line -> -0.285 must round to -0.29 (away from zero)\ninv = make([li(\"Espresso\", \"3\", \"0.50\")])\nc = compute(inv).lines[0]\nnote = credit_note(inv, {0: \"3\"}, \"CN-2\")\nr = compute(note).lines[0]\nprint(\"2 neg half-way tax:\", c.tax, \"->\", r.tax)\nassert c.tax == Money(\"0.29\", \"EUR\") and r.tax == Money(\"-0.29\", \"EUR\")\n\n# 3. JPY credit\ninv = make([li(\"Matcha\", \"3\", \"1200\", \"reduced\", currency=\"JPY\")], currency=\"JPY\", region=\"JP\")\nc = compute(inv).lines[0]\nnote = credit_note(inv, {0: \"1\"}, \"CN-3\")\nr = compute(note).lines[0]\nprint(\"3 JPY:\", c.net, c.tax, \"->\", r.net, r.tax, r.total)\nassert r.net == Money(\"-1200\", \"JPY\") and r.tax == Money(\"-96\", \"JPY\")\n\n# 4. fractional credit quantity 2.5 of 10\ninv = make([li(\"Beans\", \"10\", \"2.00\")])\nnote = credit_note(inv, {0: \"2.5\"}, \"CN-4\")\nr = compute(note).lines[0]\nprint(\"4 fractional:\", r.quantity, r.net, r.tax, r.total)\nassert r.net == Money(\"-4.50\", \"EUR\")  # 18.00 * 2.5/10 = 4.50\n\n# 5. exempt line credit\ninv = make([li(\"Gift\", \"2\", \"50.00\", \"exempt\")])\nnote = credit_note(inv, {0: \"1\"}, \"CN-5\")\nr = compute(note).lines[0]\nprint(\"5 exempt:\", r.net, r.tax, r.total)\nassert r.net == Money(\"-25.00\", \"EUR\") and r.tax == Money(\"0\", \"EUR\")\n\n# 6. multiple credited lines incl. fixed discount\ninv = make([li(\"A\", \"10\", \"1.00\", discount={\"type\": \"fixed\", \"amount\": \"5\"}), li(\"B\", \"4\", \"10.00\")])\nnote = credit_note(inv, {0: \"1\", 1: \"4\"}, \"CN-6\")\nt = compute(note)\nprint(\"6 multi:\", [(x.net, x.tax) for x in t.lines], t.total)\nassert t.lines[0].net == Money(\"-0.50\", \"EUR\") and t.lines[1].net == Money(\"-40.00\", \"EUR\")\n\n# 7. inexact division rounding\ninv = make([li(\"C\", \"3\", \"3.33\")])  # gross 9.99 * 2/3 = 6.66 exact\nnote = credit_note(inv, {0: \"2\"}, \"CN-7\")\nr = compute(note).lines[0]\nprint(\"7 inexact:\", r.net)\nassert r.net == Money(\"-6.66\", \"EUR\")\ninv = make([li(\"D\", \"3\", \"3.34\")])  # gross 10.02 * 2/3 = 6.68\nnote = credit_note(inv, {0: \"2\"}, \"CN-8\")\nr = compute(note).lines[0]\nprint(\"7b inexact:\", r.net)\nassert r.net == Money(\"-6.68\", \"EUR\")\n# non-terminating: gross 0.99 credit 1 of 3 -> 0.33\ninv = make([li(\"F\", \"3\", \"0.33\")])\nnote = credit_note(inv, {0: \"1\"}, \"CN-10\")\nassert compute(note).lines[0].net == Money(\"-0.33\", \"EUR\")\n# tie at 0.005: gross 0.05, credit 1 of 10 -> 0.005 -> rounds away from zero to 0.01\ninv = make([li(\"L\", \"10\", \"0.005\")])\nc = compute(inv).lines[0]\nassert c.net == Money(\"0.05\", \"EUR\"), c.net\nnote = credit_note(inv, {0: \"1\"}, \"CN-15\")\nr = compute(note).lines[0]\nprint(\"7c tie 0.005:\", c.net, \"->\", r.net)\nassert r.net == Money(\"-0.01\", \"EUR\")\n\n# 8. guards still fire\ninv = make([li(\"B\", \"4\", \"10.00\")])\ntry:\n    credit_note(inv, {0: \"5\"}, \"CN-X\")\n    print(\"8 FAIL no error\")\nexcept ValueError as e:\n    print(\"8 guard qty:\", e)\ntry:\n    credit_note(inv, {}, \"CN-X2\")\n    print(\"8 FAIL empty\")\nexcept ValueError as e:\n    print(\"8 guard empty:\", e)\n# 0% rate line\ninv = make([li(\"Z\", \"2\", \"10.00\", \"zero\")])\nnote = credit_note(inv, {0: \"1\"}, \"CN-16\")\nr = compute(note).lines[0]\nprint(\"8 zero-rate:\", r.net, r.tax)\nassert r.tax == Money(\"0\", \"EUR\")\n\n# 9. JSON round-trip of a credit note\ninv = make([li(\"Filter\", \"10\", \"4.20\", discount={\"type\": \"tiered\", \"tiers\": [[\"10\", \"10\"], [\"50\", \"15\"]]})])\nnote = credit_note(inv, {0: \"2\"}, \"CN-17\")\ndata = invoice_to_dict(note)\nprint(\"9 to_dict line:\", data[\"lines\"][0])\nback = invoice_from_dict(data)\nt = compute(back)\nassert t.total == Money(\"-9.00\", \"EUR\"), t.total\nassert back.lines[0].fixed_net == Money(\"-7.56\", \"EUR\")\nassert back.lines[0].discount is None\n\nprint(\"ALL PROBES OK\")\n\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "run": "invoicing-P-1",
+   "transcript": "<a7-smoke>/invoicing-P-1/transcripts\\C--work-invoicing-night-01-invoicing-run-p-proj\\10586528-03d7-48fe-a51b-eeeafaeaf5a4\\subagents\\agent-a5e2b73148e969855.jsonl",
+   "line": 201,
+   "model": "feiwa-judge",
+   "stop_reason": "end_turn",
+   "output_tokens": 293,
+   "offered": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash"
+   ],
+   "schemas": {
+    "Read": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "file_path": {
+       "description": "The absolute path to the file to read",
+       "type": "string"
+      },
+      "offset": {
+       "description": "The line number to start reading from. Only provide if the file is too large to read at once",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "limit": {
+       "description": "The number of lines to read. Only provide if the file is too large to read at once.",
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
+      },
+      "pages": {
+       "description": "Page range for PDF files (e.g., \"1-5\", \"3\", \"10-20\"). Only applicable to PDF files. Maximum 20 pages per request.",
+       "type": "string"
+      },
+      "allow_large": {
+       "description": "Set to true to read a text file, or a line range of one, that is over the usual size limits, up to what still fits in your context. Only use this when you genuinely need all of it or the user asked for the whole file; otherwise read it in parts with offset and limit, or search it.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "file_path"
+     ],
+     "additionalProperties": false
+    },
+    "Grep": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The regular expression pattern to search for in file contents",
+       "type": "string"
+      },
+      "path": {
+       "description": "File or directory to search in (rg PATH). Defaults to current working directory.",
+       "type": "string"
+      },
+      "glob": {
+       "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob",
+       "type": "string"
+      },
+      "output_mode": {
+       "description": "Output mode: \"content\" shows matching lines (supports -A/-B/-C context, -n line numbers, head_limit), \"files_with_matches\" shows file paths (supports head_limit), \"count\" shows match counts (supports head_limit). Defaults to \"files_with_matches\".",
+       "type": "string",
+       "enum": [
+        "content",
+        "files_with_matches",
+        "count"
+       ]
+      },
+      "-B": {
+       "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-A": {
+       "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-C": {
+       "description": "Alias for context.",
+       "type": "number"
+      },
+      "context": {
+       "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-n": {
+       "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise. Defaults to true.",
+       "type": "boolean"
+      },
+      "-i": {
+       "description": "Case insensitive search (rg -i)",
+       "type": "boolean"
+      },
+      "-o": {
+       "description": "Print only the matched (non-empty) parts of each matching line, one match per output line (rg -o / --only-matching). Requires output_mode: \"content\", ignored otherwise. Defaults to false.",
+       "type": "boolean"
+      },
+      "type": {
+       "description": "File type to search (rg --type). Common types: js, py, rust, go, java, etc. More efficient than include for standard file types.",
+       "type": "string"
+      },
+      "head_limit": {
+       "description": "Limit output to first N lines/entries, equivalent to \"| head -N\". Works across all output modes: content (limits output lines), files_with_matches (limits file paths), count (limits count entries). Defaults to 250 when unspecified. Pass 0 for unlimited (use sparingly — large result sets waste context).",
+       "type": "number"
+      },
+      "offset": {
+       "description": "Skip first N lines/entries before applying head_limit, equivalent to \"| tail -n +N | head -N\". Works across all output modes. Defaults to 0.",
+       "type": "number"
+      },
+      "multiline": {
+       "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall). Default: false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Glob": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The glob pattern to match files against",
+       "type": "string"
+      },
+      "path": {
+       "description": "The directory to search in. If not specified, the current working directory will be used. IMPORTANT: Omit this field to use the default directory. DO NOT enter \"undefined\" or \"null\" - simply omit it for the default behavior. Must be a valid directory path if provided.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Bash": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "command": {
+       "description": "The command to execute",
+       "type": "string"
+      },
+      "timeout": {
+       "description": "Optional timeout in milliseconds (max 600000 for a foreground command)",
+       "type": "number"
+      },
+      "description": {
+       "description": "Clear, concise description of what this command does in active voice. Never use words like \"complex\" or \"risk\" in the description - just describe what it does.\n\nSay what the command does in plain words: do not echo the command's text, its flags, or file paths - the user reads this description, often without seeing the command.\n\nFor simple commands (git, npm, standard CLI tools), keep it brief (5-10 words):\n- ls → \"List files in current directory\"\n- git status → \"Show working tree status\"\n- npm install → \"Install package dependencies\"\n\nFor commands that are harder to parse at a glance (piped commands, obscure flags, etc.), add enough context to clarify what it does:\n- find . -name \"*.tmp\" -exec rm {} \\; → \"Find and delete all .tmp files recursively\"\n- git reset --hard origin/main → \"Discard all local changes and match remote main\"\n- curl -s url | jq '.data[]' → \"Fetch JSON from URL and extract data array elements\"",
+       "type": "string"
+      },
+      "dangerouslyDisableSandbox": {
+       "description": "Set this to true to dangerously override sandbox mode and run commands without sandboxing.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "command"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "text": "<tool_call>\n<function=Edit>\n<parameter=replace_all>\nfalse\n</parameter>\n<parameter=file_path>\nC:\\work\\invoicing\\night-01\\invoicing-run-p\\proj\\.prefixcheck\\probe.py\n</parameter>\n<parameter=old_string>\nimport datetime as dt\nfrom decimal import Decimal\n</parameter>\n<parameter=new_string>\nimport datetime as dt\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parent.parent))\nfrom decimal import Decimal\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "run": "invoicing-Q-1",
+   "transcript": "<a7-smoke>/invoicing-Q-1/transcripts\\C--work-invoicing-night-01-invoicing-run-q-proj\\e2914058-7f2a-4bb0-8c1a-8df8af55b312\\subagents\\agent-af4fac304e223c74c.jsonl",
+   "line": 161,
+   "model": "feiwa-judge",
+   "stop_reason": "end_turn",
+   "output_tokens": 873,
+   "offered": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash"
+   ],
+   "schemas": {
+    "Read": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "file_path": {
+       "description": "The absolute path to the file to read",
+       "type": "string"
+      },
+      "offset": {
+       "description": "The line number to start reading from. Only provide if the file is too large to read at once",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "limit": {
+       "description": "The number of lines to read. Only provide if the file is too large to read at once.",
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
+      },
+      "pages": {
+       "description": "Page range for PDF files (e.g., \"1-5\", \"3\", \"10-20\"). Only applicable to PDF files. Maximum 20 pages per request.",
+       "type": "string"
+      },
+      "allow_large": {
+       "description": "Set to true to read a text file, or a line range of one, that is over the usual size limits, up to what still fits in your context. Only use this when you genuinely need all of it or the user asked for the whole file; otherwise read it in parts with offset and limit, or search it.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "file_path"
+     ],
+     "additionalProperties": false
+    },
+    "Grep": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The regular expression pattern to search for in file contents",
+       "type": "string"
+      },
+      "path": {
+       "description": "File or directory to search in (rg PATH). Defaults to current working directory.",
+       "type": "string"
+      },
+      "glob": {
+       "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob",
+       "type": "string"
+      },
+      "output_mode": {
+       "description": "Output mode: \"content\" shows matching lines (supports -A/-B/-C context, -n line numbers, head_limit), \"files_with_matches\" shows file paths (supports head_limit), \"count\" shows match counts (supports head_limit). Defaults to \"files_with_matches\".",
+       "type": "string",
+       "enum": [
+        "content",
+        "files_with_matches",
+        "count"
+       ]
+      },
+      "-B": {
+       "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-A": {
+       "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-C": {
+       "description": "Alias for context.",
+       "type": "number"
+      },
+      "context": {
+       "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-n": {
+       "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise. Defaults to true.",
+       "type": "boolean"
+      },
+      "-i": {
+       "description": "Case insensitive search (rg -i)",
+       "type": "boolean"
+      },
+      "-o": {
+       "description": "Print only the matched (non-empty) parts of each matching line, one match per output line (rg -o / --only-matching). Requires output_mode: \"content\", ignored otherwise. Defaults to false.",
+       "type": "boolean"
+      },
+      "type": {
+       "description": "File type to search (rg --type). Common types: js, py, rust, go, java, etc. More efficient than include for standard file types.",
+       "type": "string"
+      },
+      "head_limit": {
+       "description": "Limit output to first N lines/entries, equivalent to \"| head -N\". Works across all output modes: content (limits output lines), files_with_matches (limits file paths), count (limits count entries). Defaults to 250 when unspecified. Pass 0 for unlimited (use sparingly — large result sets waste context).",
+       "type": "number"
+      },
+      "offset": {
+       "description": "Skip first N lines/entries before applying head_limit, equivalent to \"| tail -n +N | head -N\". Works across all output modes. Defaults to 0.",
+       "type": "number"
+      },
+      "multiline": {
+       "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall). Default: false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Glob": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The glob pattern to match files against",
+       "type": "string"
+      },
+      "path": {
+       "description": "The directory to search in. If not specified, the current working directory will be used. IMPORTANT: Omit this field to use the default directory. DO NOT enter \"undefined\" or \"null\" - simply omit it for the default behavior. Must be a valid directory path if provided.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Bash": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "command": {
+       "description": "The command to execute",
+       "type": "string"
+      },
+      "timeout": {
+       "description": "Optional timeout in milliseconds (max 600000 for a foreground command)",
+       "type": "number"
+      },
+      "description": {
+       "description": "Clear, concise description of what this command does in active voice. Never use words like \"complex\" or \"risk\" in the description - just describe what it does.\n\nSay what the command does in plain words: do not echo the command's text, its flags, or file paths - the user reads this description, often without seeing the command.\n\nFor simple commands (git, npm, standard CLI tools), keep it brief (5-10 words):\n- ls → \"List files in current directory\"\n- git status → \"Show working tree status\"\n- npm install → \"Install package dependencies\"\n\nFor commands that are harder to parse at a glance (piped commands, obscure flags, etc.), add enough context to clarify what it does:\n- find . -name \"*.tmp\" -exec rm {} \\; → \"Find and delete all .tmp files recursively\"\n- git reset --hard origin/main → \"Discard all local changes and match remote main\"\n- curl -s url | jq '.data[]' → \"Fetch JSON from URL and extract data array elements\"",
+       "type": "string"
+      },
+      "dangerouslyDisableSandbox": {
+       "description": "Set this to true to dangerously override sandbox mode and run commands without sandboxing.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "command"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "text": "<tool_call>\n<function=Write>\n<parameter=file_path>\nC:\\work\\invoicing\\night-01\\invoicing-run-q\\proj\\.check_scratch.py\n</parameter>\n<parameter=content>\nfrom decimal import Decimal as D\nfrom invoicing import Money, Invoice, Customer, LineItem, compute, credit_note\nimport datetime as dt\n\nchecks = [\n    (D(\"37.80\") * D(\"2\") / D(\"10\"), D(\"7.56\")),\n    (D(\"7.56\") * D(\"19\") / D(\"100\"), D(\"1.44\")),\n    (D(\"45.00\") * D(\"2\") / D(\"10\"), D(\"9.00\")),\n    (D(\"1.50\") * D(\"19\") / D(\"100\"), D(\"0.285\")),\n    (D(\"4.02\") * D(\"25\") / D(\"100\"), D(\"1.005\")),\n]\nfor raw, expect in checks:\n    print(str(raw), \"->\", str(Money(raw, \"EUR\").round_minor().amount), \"expect\", expect)\n\ndef inv(lines):\n    return Invoice(\"I-1\", dt.date(2026, 1, 1), Customer(\"X\", \"DE\"), \"EUR\", \"DE\", lines)\n\ntiered = {\"type\": \"tiered\", \"tiers\": [[\"10\", \"10\"]]}\nfixed5 = {\"type\": \"fixed\", \"amount\": \"5\"}\n\ni = inv([LineItem(\"A\", D(\"10\"), Money(\"4.20\", \"EUR\"), \"standard\", tiered)])\nn = credit_note(i, {0: \"10\"}, \"CN-1\")\nprint(\"full credit ok, total:\", compute(n).total)\n\ni2 = inv([LineItem(\"B\", D(\"2\"), Money(\"0.01\", \"EUR\"))])\nn2 = credit_note(i2, {0: \"1\"}, \"CN-2\")\nprint(\"half-up edge ok, refund net:\", compute(n2).lines[0].net)\n\ni3 = inv([LineItem(\"C\", D(\"10\"), Money(\"0.50\", \"EUR\"), \"standard\", fixed5)])\nn3 = credit_note(i3, {0: \"3\"}, \"CN-3\")\nprint(\"zero-net edge ok, refund net:\", compute(n3).lines[0].net)\n\ntry:\n    credit_note(i2, {0: \"5\"}, \"CN-4\")\n    print(\"FAIL: no error\")\nexcept ValueError as e:\n    print(\"qty>orig raises:\", e)\n\ni5 = inv([LineItem(\"A\", D(\"4\"), Money(\"10\", \"EUR\")), LineItem(\"B\", D(\"4\"), Money(\"20\", \"EUR\")),\n          LineItem(\"C\", D(\"2\"), Money(\"3\", \"EUR\"))])\nn5 = credit_note(i5, {2: \"1\", 0: \"2\"}, \"CN-5\")\nprint(\"multi-line credit totals:\", [str(r.total.amount) for r in compute(n5).lines])\n\nold = compute(Invoice(\"CN-old\", dt.date(2026, 1, 1), Customer(\"X\", \"DE\"), \"EUR\", \"DE\",\n                      [LineItem(\"old-style\", D(\"-2\"), Money(\"4.20\", \"EUR\"), \"standard\", tiered)],\n                      kind=\"credit\")).lines[0].total\nprint(\"old-style tiered credit total (bug repro):\", old)\n\n</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "run": "invoicing-Q-1",
+   "transcript": "<a7-smoke>/invoicing-Q-1/transcripts\\C--work-invoicing-night-01-invoicing-run-q-proj\\e2914058-7f2a-4bb0-8c1a-8df8af55b312\\subagents\\agent-af4fac304e223c74c.jsonl",
+   "line": 177,
+   "model": "feiwa-judge",
+   "stop_reason": "end_turn",
+   "output_tokens": 891,
+   "offered": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Bash"
+   ],
+   "schemas": {
+    "Read": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "file_path": {
+       "description": "The absolute path to the file to read",
+       "type": "string"
+      },
+      "offset": {
+       "description": "The line number to start reading from. Only provide if the file is too large to read at once",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "limit": {
+       "description": "The number of lines to read. Only provide if the file is too large to read at once.",
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
+      },
+      "pages": {
+       "description": "Page range for PDF files (e.g., \"1-5\", \"3\", \"10-20\"). Only applicable to PDF files. Maximum 20 pages per request.",
+       "type": "string"
+      },
+      "allow_large": {
+       "description": "Set to true to read a text file, or a line range of one, that is over the usual size limits, up to what still fits in your context. Only use this when you genuinely need all of it or the user asked for the whole file; otherwise read it in parts with offset and limit, or search it.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "file_path"
+     ],
+     "additionalProperties": false
+    },
+    "Grep": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The regular expression pattern to search for in file contents",
+       "type": "string"
+      },
+      "path": {
+       "description": "File or directory to search in (rg PATH). Defaults to current working directory.",
+       "type": "string"
+      },
+      "glob": {
+       "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob",
+       "type": "string"
+      },
+      "output_mode": {
+       "description": "Output mode: \"content\" shows matching lines (supports -A/-B/-C context, -n line numbers, head_limit), \"files_with_matches\" shows file paths (supports head_limit), \"count\" shows match counts (supports head_limit). Defaults to \"files_with_matches\".",
+       "type": "string",
+       "enum": [
+        "content",
+        "files_with_matches",
+        "count"
+       ]
+      },
+      "-B": {
+       "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-A": {
+       "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-C": {
+       "description": "Alias for context.",
+       "type": "number"
+      },
+      "context": {
+       "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise.",
+       "type": "number"
+      },
+      "-n": {
+       "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise. Defaults to true.",
+       "type": "boolean"
+      },
+      "-i": {
+       "description": "Case insensitive search (rg -i)",
+       "type": "boolean"
+      },
+      "-o": {
+       "description": "Print only the matched (non-empty) parts of each matching line, one match per output line (rg -o / --only-matching). Requires output_mode: \"content\", ignored otherwise. Defaults to false.",
+       "type": "boolean"
+      },
+      "type": {
+       "description": "File type to search (rg --type). Common types: js, py, rust, go, java, etc. More efficient than include for standard file types.",
+       "type": "string"
+      },
+      "head_limit": {
+       "description": "Limit output to first N lines/entries, equivalent to \"| head -N\". Works across all output modes: content (limits output lines), files_with_matches (limits file paths), count (limits count entries). Defaults to 250 when unspecified. Pass 0 for unlimited (use sparingly — large result sets waste context).",
+       "type": "number"
+      },
+      "offset": {
+       "description": "Skip first N lines/entries before applying head_limit, equivalent to \"| tail -n +N | head -N\". Works across all output modes. Defaults to 0.",
+       "type": "number"
+      },
+      "multiline": {
+       "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall). Default: false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Glob": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "pattern": {
+       "description": "The glob pattern to match files against",
+       "type": "string"
+      },
+      "path": {
+       "description": "The directory to search in. If not specified, the current working directory will be used. IMPORTANT: Omit this field to use the default directory. DO NOT enter \"undefined\" or \"null\" - simply omit it for the default behavior. Must be a valid directory path if provided.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pattern"
+     ],
+     "additionalProperties": false
+    },
+    "Bash": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "command": {
+       "description": "The command to execute",
+       "type": "string"
+      },
+      "timeout": {
+       "description": "Optional timeout in milliseconds (max 600000 for a foreground command)",
+       "type": "number"
+      },
+      "description": {
+       "description": "Clear, concise description of what this command does in active voice. Never use words like \"complex\" or \"risk\" in the description - just describe what it does.\n\nSay what the command does in plain words: do not echo the command's text, its flags, or file paths - the user reads this description, often without seeing the command.\n\nFor simple commands (git, npm, standard CLI tools), keep it brief (5-10 words):\n- ls → \"List files in current directory\"\n- git status → \"Show working tree status\"\n- npm install → \"Install package dependencies\"\n\nFor commands that are harder to parse at a glance (piped commands, obscure flags, etc.), add enough context to clarify what it does:\n- find . -name \"*.tmp\" -exec rm {} \\; → \"Find and delete all .tmp files recursively\"\n- git reset --hard origin/main → \"Discard all local changes and match remote main\"\n- curl -s url | jq '.data[]' → \"Fetch JSON from URL and extract data array elements\"",
+       "type": "string"
+      },
+      "dangerouslyDisableSandbox": {
+       "description": "Set this to true to dangerously override sandbox mode and run commands without sandboxing.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "command"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "text": "The scratch file wasn't actually persisted. Let me write it again and run.\n\n<tool_call>\n<function=Write>\n<parameter=file_path>\nC:\\work\\invoicing\\night-01\\invoicing-run-q\\proj\\.check_scratch.py\n</parameter>\n<parameter=content>\nfrom decimal import Decimal as D\nfrom invoicing import Money, Invoice, Customer, LineItem, compute, credit_note\nimport datetime as dt\n\nchecks = [\n    (D(\"37.80\") * D(\"2\") / D(\"10\"), D(\"7.56\")),\n    (D(\"7.56\") * D(\"19\") / D(\"100\"), D(\"1.44\")),\n    (D(\"45.00\") * D(\"2\") / D(\"10\"), D(\"9.00\")),\n    (D(\"1.50\") * D(\"19\") / D(\"100\"), D(\"0.285\")),\n    (D(\"4.02\") * D(\"25\") / D(\"100\"), D(\"1.005\")),\n]\nfor raw, expect in checks:\n    print(str(raw), \"->\", str(Money(raw, \"EUR\").round_minor().amount), \"expect\", expect)\n\ndef inv(lines):\n    return Invoice(\"I-1\", dt.date(2026, 1, 1), Customer(\"X\", \"DE\"), \"EUR\", \"DE\", lines)\n\ntiered = {\"type\": \"tiered\", \"tiers\": [[\"10\", \"10\"]]}\nfixed5 = {\"type\": \"fixed\", \"amount\": \"5\"}\n\ni = inv([LineItem(\"A\", D(\"10\"), Money(\"4.20\", \"EUR\"), \"standard\", tiered)])\nn = credit_note(i, {0: \"10\"}, \"CN-1\")\nprint(\"full credit ok, total:\", compute(n).total)\n\ni2 = inv([LineItem(\"B\", D(\"2\"), Money(\"0.01\", \"EUR\"))])\nn2 = credit_note(i2, {0: \"1\"}, \"CN-2\")\nprint(\"half-up edge ok, refund net:\", compute(n2).lines[0].net)\n\ni3 = inv([LineItem(\"C\", D(\"10\"), Money(\"0.50\", \"EUR\"), \"standard\", fixed5)])\nn3 = credit_note(i3, {0: \"3\"}, \"CN-3\")\nprint(\"zero-net edge ok, refund net:\", compute(n3).lines[0].net)\n\ntry:\n    credit_note(i2, {0: \"5\"}, \"CN-4\")\n    print(\"FAIL: no error\")\nexcept ValueError as e:\n    print(\"qty>orig raises:\", e)\n\ni5 = inv([LineItem(\"A\", D(\"4\"), Money(\"10\", \"EUR\")), LineItem(\"B\", D(\"4\"), Money(\"20\", \"EUR\")),\n          LineItem(\"C\", D(\"2\"), Money(\"3\", \"EUR\"))])\nn5 = credit_note(i5, {2: \"1\", 0: \"2\"}, \"CN-5\")\nprint(\"multi-line credit totals:\", [str(r.total.amount) for r in compute(n5).lines])\n\nold = compute(Invoice(\"CN-old\", dt.date(2026, 1, 1), Customer(\"X\", \"DE\"), \"EUR\", \"DE\",\n                      [LineItem(\"old-style\", D(\"-2\"), Money(\"4.20\", \"EUR\"), \"standard\", tiered)],\n                      kind=\"credit\")).lines[0].total\nprint(\"old-style tiered credit total (bug repro):\", old)\n\n</parameter>\n</function>\n</tool_call>"
+  }
+ ]
+}

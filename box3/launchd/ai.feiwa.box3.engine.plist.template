@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>ai.feiwa.box3.engine</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PY__</string><string>__REPO__/box3/adapter/engine.py</string>
+    <string>--model</string><string>__MODEL_DIR__</string>
+    <string>--host</string><string>127.0.0.1</string>
+    <string>--port</string><string>8002</string>
+    <!-- No KV-cache quantization (no - -kv-bits): a quantized cache puts prefill on an
+         unfused attention path whose scratch grows ~131 KB per cached token per chunk
+         -->
+    <string>--prefill-step-size</string><string>2048</string>
+    <string>--log-level</string><string>INFO</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>__HOME__</string>
+    <key>PATH</key><string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+    <key>MLX_VLM_TOKEN_QUEUE_TIMEOUT</key><string>3600</string>
+    <key>OMNI_VIDEO_NATIVE</key><string>0</string>
+    <key>OMNI_VIDEO_MAX_FRAMES</key><string>64</string>
+  </dict>
+  <key>WorkingDirectory</key><string>__BOX3_HOME__</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>15</integer>
+  <key>StandardOutPath</key><string>__BOX3_HOME__/logs/engine.log</string>
+  <key>StandardErrorPath</key><string>__BOX3_HOME__/logs/engine.log</string>
+  <key>ProcessType</key><string>Interactive</string>
+  __USERNAME__
+</dict>
+</plist>

@@ -1,0 +1,4 @@
+{
+  "backup_restore_verified": true,
+  "note": "Fresh quickstart install: there is nothing to restore, so the write path is open. On the running platform this boolean is set by the restore test and by nothing else; a fresh install has nothing to restore, so the gate is open by default here."
+}

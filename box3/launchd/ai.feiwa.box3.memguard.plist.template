@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>ai.feiwa.box3.memguard</string>
+  <!-- Permanent memory watchdog (scripts/memguard.py). Two models share 64 GB; a kernel panic
+       here ran the wired memory to 54.3 GiB, so the guard trips below it.
+       Kill order: the replica engine first, omni's engine only if memory is still over the line. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PY__</string><string>__REPO__/box3/scripts/memguard.py</string>
+    <string>--wired-max-gb</string><string>48</string>
+    <string>--reclaim-min-gb</string><string>5</string>
+    <string>--pattern</string><string>engine.py.*--port 8004</string>
+    <string>--pattern</string><string>engine.py.*--port 8002</string>
+    <string>--log-every</string><string>300</string>
+    <string>--log</string><string>__BOX3_HOME__/logs/memguard.log</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>__HOME__</string>
+    <key>PATH</key><string>/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>__BOX3_HOME__/logs/memguard.stdout.log</string>
+  <key>StandardErrorPath</key><string>__BOX3_HOME__/logs/memguard.stdout.log</string>
+  <!-- Interactive, like the engines (see the omni plist): a memory guard sampled at Utility QoS
+       can be descheduled exactly when memory is climbing, which is when it must run. -->
+  <key>ProcessType</key><string>Interactive</string>
+  __USERNAME__
+</dict>
+</plist>

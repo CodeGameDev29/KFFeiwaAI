@@ -1,0 +1,174 @@
+# FeiwaAI one-host quickstart.
+#
+# Everything runs inside this one compose project (name: feiwa-oss), so the
+# containers never collide with a running platform, and only these five host
+# ports are published - none of them is a running service port:
+#
+#   14000  LiteLLM gateway
+#   18080  Open WebUI
+#   16333  Qdrant
+#   18300  encoders (embedding + rerank, CPU by default)
+#   18400  memory engine
+#
+# The chat model comes from ANY OpenAI-compatible server (vLLM, Ollama,
+# llama.cpp server, ...). Put its URL and model name in .env (copy
+# .env.example to .env first); this file only wires the platform services
+# together. The encoders and the memory engine build from the modules this
+# export ships (box2/encoders, box2/memory) - see quickstart/Dockerfile.*.
+
+name: feiwa-oss
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.19.1
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${QDRANT_PORT:-16333}:6333"
+    volumes:
+      - qdrant-storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # The gateway is the exported box2/gateway, reduced to the quickstart
+  # config (quickstart/gateway.yaml): the role names primary / extraction /
+  # embed, keys from the environment, no database. The client-compat hook is
+  # loaded by the gateway from the config file's directory, exactly as on the
+  # running stack: it must sit beside config.yaml inside the container.
+  gateway:
+    image: ghcr.io/berriai/litellm:v1.101.0
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "1"]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${GATEWAY_PORT:-14000}:4000"
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      PRIMARY_BASE_URL: ${PRIMARY_BASE_URL}
+      PRIMARY_LITELLM_MODEL: openai/${PRIMARY_MODEL}
+      PRIMARY_API_KEY: ${PRIMARY_API_KEY}
+      EXTRACTION_BASE_URL: ${EXTRACTION_BASE_URL}
+      EXTRACTION_LITELLM_MODEL: openai/${EXTRACTION_MODEL}
+      EXTRACTION_API_KEY: ${EXTRACTION_API_KEY}
+      ENCODERS_API_KEY: not-required
+    volumes:
+      - ./gateway.yaml:/app/config.yaml:ro
+      - ../box2/gateway/w5_client_compat.py:/app/w5_client_compat.py:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(\"http://127.0.0.1:4000/health/liveliness\",timeout=5).status==200 else 1)'"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+
+  # CPU by default (ENCODERS_DEVICE); the two stock models are pulled into the
+  # named volume on first boot and reused afterwards.
+  encoders:
+    build:
+      context: ..
+      dockerfile: quickstart/Dockerfile.encoders
+    environment:
+      ENCODERS_DEVICE: ${ENCODERS_DEVICE:-cpu}
+      ENCODERS_HOST: 0.0.0.0   # the module defaults to 127.0.0.1; other containers reach it as encoders:8300
+      ENCODERS_MODEL_DIR: /models
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${ENCODERS_HOST_PORT:-18300}:8300"
+    volumes:
+      - encoders-models:/models
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(\"http://127.0.0.1:8300/health\",timeout=5).status==200 else 1)'"]
+      interval: 15s
+      timeout: 10s
+      retries: 60
+      start_period: 300s
+
+  # The memory engine reads its public defaults from the mounted services.env
+  # (the exact path its config expects, beside the module) and its write gate
+  # from the mounted gate file: a fresh install has nothing to restore, so the
+  # gate is open by default here.
+  memory:
+    build:
+      context: ..
+      dockerfile: quickstart/Dockerfile.memory
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      ENCODERS_URL: http://encoders:8300
+      GATEWAY_URL: http://gateway:4000
+      MEMORY_GATEWAY_KEY: ${LITELLM_MASTER_KEY}
+      MEMORY_GATE_FILE: /app/memory-write-gate.json
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${MEMORY_HOST_PORT:-18400}:8400"
+    volumes:
+      - ./services.env:/app/services.env:ro
+      - ./memory-write-gate.json:/app/memory-write-gate.json:ro
+      - memory-queue:/data
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+      encoders:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(\"http://127.0.0.1:8400/health\",timeout=5).status==200 else 1)'"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+
+  # Memory is the feature under test (the filter runs on every request,
+  # including API callers - that is what the smoke test relies on); RAG and
+  # the background generation features are off so the UI never downloads its
+  # own embedding model.
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.11.3
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEBUI_PORT:-18080}:8080"
+    environment:
+      OPENAI_API_BASE_URL: http://gateway:4000/v1
+      OPENAI_API_KEY: ${LITELLM_MASTER_KEY}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      WEBUI_AUTH: "true"
+      # Open WebUI v0.11.3: the FIRST signup becomes the admin and turns
+      # signup OFF. While it is off, later signups are refused; an account
+      # only arrives with this role (pending, waiting for an admin to
+      # approve it) after an admin turns signup back on.
+      DEFAULT_USER_ROLE: pending
+      ENABLE_PLUGINS: "true"
+      ENABLE_API_OUTLET_FILTERS: "true"
+      # The memory flags below stay on: it is the model override row that
+      # install_webui_functions.py sets (meta.builtinTools off) that keeps
+      # Open WebUI's own memory tools off, not these flags. With the
+      # memories feature on, the per-user Memory switch stays available,
+      # and the filter reads it as its pause.
+      ENABLE_MEMORIES: "true"
+      ENABLE_MEMORY_SYSTEM_CONTEXT: "false"
+      ENABLE_MEMORY_BACKGROUND_REVIEW: "false"
+      USER_PERMISSIONS_FEATURES_MEMORIES: "true"
+      ENABLE_NOTES: "false"
+      USER_PERMISSIONS_FEATURES_NOTES: "false"
+      ENABLE_TITLE_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_OLLAMA_API: "false"
+      ENABLE_WEB_SEARCH: "false"
+      RAG_EMBEDDING_MODEL: ""
+      BYPASS_EMBEDDING_AND_RETRIEVAL: "true"
+      SCARF_NO_ANALYTICS: "true"
+      DO_NOT_TRACK: "1"
+      ANONYMIZED_TELEMETRY: "false"
+    volumes:
+      - webui-data:/app/backend/data
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8080/health > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+
+volumes:
+  qdrant-storage:
+  encoders-models:
+  memory-queue:
+  webui-data:

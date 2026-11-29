@@ -1,0 +1,382 @@
+# The LiteLLM gateway — the platform's front door.
+# Clients never encode backend topology: they talk to the gateway and ask for
+# a model by name. This file is the ONLY place in the
+# platform where a model name is bound to a backend.
+# Adding a backend later must not restart this process and drop live sessions.
+# That is what store_model_in_db + /model/new provide; a backend that flips
+# healthy needs no gateway restart.
+
+model_list:
+
+  # ---------------------------------------------------------------- the primary backend
+  - model_name: primary
+    litellm_params:
+      model: openai/primary
+      api_base: http://box1:8000/v1
+      api_key: "not-required-on-lan"
+      additional_drop_params: ["response_format"]
+      # Fail FAST, then fall back. The primary backend is a single point of failure with no
+      # second instance anywhere; a long retry against a
+      # dead backend is indistinguishable from a hang to the user.
+      timeout: 900
+      stream_timeout: 600
+    model_info:
+      # The 128K floor is a QUALITY floor, not a capacity default: the model uses
+      # extended context while reasoning, and it is deliverable at the answered
+      # concurrency of 1-2 users.
+      max_input_tokens: 262144
+      max_output_tokens: 32768
+      description: "Qwen3.8-27B (NVFP4) on NInfer at the full 262144 context — chat, vision, bounded coding; 2 concurrent requests"
+
+  - model_name: primary-box3
+    litellm_params:
+      model: openai/primary
+      api_base: http://box3:8003/v1
+      api_key: "not-required-on-lan"
+      timeout: 900
+      stream_timeout: 900
+    model_info:
+      description: "Qwen3.8-27B 4-bit MLX on the second backend - replica of primary (degraded speed and context; Qwen3.8-27B-4bit; a failover to it changes the model)"
+      mode: chat
+      disable_background_health_check: true
+      max_input_tokens: 32768
+      supports_vision: true
+      supports_function_calling: true
+      supports_reasoning: true
+
+  - model_name: fallback
+    litellm_params:
+      model: openai/fallback
+      api_base: http://127.0.0.1:8100/v1
+      api_key: "not-required-on-lan"
+      timeout: 300
+    model_info:
+      max_input_tokens: 32768
+      description: "Local small model - DEGRADED path used when the primary backend is down"
+
+  - model_name: extraction
+    litellm_params:
+      model: openai/extraction
+      api_base: http://127.0.0.1:8100/v1
+      api_key: "not-required-on-lan"
+      timeout: 120
+    model_info:
+      max_input_tokens: 32768
+      description: "Memory write model (local). Never routed to the primary backend."
+
+  - model_name: kb
+    litellm_params:
+      model: openai/kb
+      api_base: http://127.0.0.1:8400/v1
+      api_key: "not-required-on-lan"
+      timeout: 900
+    model_info:
+      max_input_tokens: 32768
+      description: "Knowledge base — retrieval + memory. Slow path; not for voice."
+      # The response also carries a top-level `feiwa` object (citations, graph
+      # trace, timings, generation-call count) which LiteLLM passes through.
+      metadata:
+        user_identity_field: "feiwa.user_id (top-level `user` does not survive the proxy)"
+        response_extension: "feiwa: citations, trace, timings_ms, generation_calls"
+
+  - model_name: embed
+    litellm_params:
+      model: openai/embed
+      api_base: http://127.0.0.1:8300/v1
+      api_key: "not-required-on-lan"
+      timeout: 120
+    model_info:
+      # `mode: embedding` is what makes LiteLLM route this to /v1/embeddings and
+      # what stops `/health` from probing it with a chat completion it cannot serve.
+      mode: embedding
+      max_input_tokens: 8192
+      output_vector_size: 1024
+      description: >-
+        Qwen3-Embedding-0.6B — 1024-dim L2-normalised retrieval vectors.
+        Queries need the model's instruction prefix; pass input_type=query
+        (the service defaults to `document`).
+      metadata:
+        input_types: ["query", "document"]
+        rerank_endpoint: "http://127.0.0.1:8300/v1/rerank (direct, NOT through this gateway)"
+
+  # ---------------------------------------------------------------- the omni backend (live)
+  - model_name: omni
+    litellm_params:
+      model: openai/omni
+      api_base: http://box3:8001/v1
+      api_key: "not-required-on-lan"
+      timeout: 1800          # long video ingest is prefill-bound and slow
+    model_info:
+      max_input_tokens: 262144
+      description: >-
+        Nemotron-3-Nano-Omni-30B (mlx-community/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-4bit
+        @ 736a5aca, 4-bit MLX) — audio, video, image and
+        text understanding. PER-REQUEST MEDIA CAPS: audio 399 s, video 120 s.
+      metadata:
+        max_audio_seconds: 399
+        max_video_seconds: 120
+        media_caps_source: "per-request media limits (adapter-enforced)"
+        long_media_shape: "/v1/jobs on the omni adapter"
+
+  - model_name: feiwa-exec
+    litellm_params:
+      model: openai/primary
+      api_base: http://box1:8000/v1
+      api_key: "not-required-on-lan"
+      additional_drop_params: ["response_format", "safeguards", "web_search_options", "client_metadata"]
+      timeout: 900
+      stream_timeout: 600
+      reasoning_effort: "xhigh"
+      use_chat_completions_api: true
+      keepalive_seconds: 15
+    model_info:
+      max_input_tokens: 262144
+      max_output_tokens: 32768
+      description: "executor / implementation: the Qwen3.8-27B on the primary backend (NInfer); reasoning_effort xhigh always (the gateway overrides any caller effort or thinking-off); never falls back"
+
+  - model_name: feiwa-judge
+    litellm_params:
+      model: openai/primary
+      api_base: http://box1:8000/v1
+      api_key: "not-required-on-lan"
+      additional_drop_params: ["response_format", "safeguards", "web_search_options", "client_metadata"]
+      timeout: 900
+      stream_timeout: 600
+      reasoning_effort: "xhigh"
+      use_chat_completions_api: true
+      keepalive_seconds: 15
+    model_info:
+      max_input_tokens: 262144
+      max_output_tokens: 32768
+      description: "verifier / judge: the Qwen3.8-27B on the primary backend (NInfer); reasoning_effort xhigh always (the gateway overrides any caller effort or thinking-off); never falls back"
+
+  - model_name: feiwa-plan-q
+    litellm_params:
+      model: openai/primary
+      api_base: http://box1:8000/v1
+      api_key: "not-required-on-lan"
+      additional_drop_params: ["response_format", "safeguards", "web_search_options", "client_metadata"]
+      timeout: 900
+      stream_timeout: 600
+      reasoning_effort: "xhigh"
+      use_chat_completions_api: true
+      keepalive_seconds: 15
+    model_info:
+      max_input_tokens: 262144
+      max_output_tokens: 32768
+      description: "planner: the Qwen3.8-27B on the primary backend (NInfer), the same deployment parameters as feiwa-judge; reasoning_effort xhigh always (the gateway overrides any caller effort or thinking-off); never falls back"
+
+  - model_name: feiwa-fast
+    litellm_params:
+      model: openai/fallback
+      api_base: http://127.0.0.1:8100/v1
+      api_key: "not-required-on-lan"
+      timeout: 300
+      additional_drop_params: ["safeguards", "web_search_options", "client_metadata"]
+      use_chat_completions_api: true
+      keepalive_seconds: 15
+    model_info:
+      max_input_tokens: 32768
+      description: "the small local model (the same engine as `fallback`) - triage, repair, short reads; never falls back"
+
+  - model_name: feiwa-judge-b3
+    litellm_params:
+      model: openai/primary
+      api_base: http://box3:8003/v1
+      api_key: "not-required-on-lan"
+      additional_drop_params: ["safeguards", "web_search_options", "client_metadata"]
+      timeout: 3600
+      stream_timeout: 3600
+      num_retries: 0
+      reasoning_effort: "xhigh"
+      use_chat_completions_api: true
+      keepalive_seconds: 15
+    model_info:
+      mode: chat
+      max_input_tokens: 45056
+      max_output_tokens: 16384
+      disable_background_health_check: true
+      supports_vision: true
+      supports_function_calling: true
+      supports_reasoning: true
+      description: "a second judge, opt-in: the 27B on the second backend (Qwen3.8-27B-4bit 4-bit MLX); 10-30x slower per call, no prompt-prefix reuse, prompt capped at 45,056 tokens by the gateway; reasoning_effort xhigh always; never falls back"
+
+  # ---------------------------------------------------------------- the image backend (live)
+  - model_name: image
+    litellm_params:
+      model: openai/image
+      api_base: http://box4:8189/v1
+      api_key: "not-required-on-lan"
+      timeout: 660           # ~2 s/image measured; 660 s is the adapter's own 600 plus a minute of queue
+      num_retries: 0         # a render is not idempotent: a retry is a second job in a one-worker queue
+    model_info:
+      mode: image_generation
+      # No background render on this deployment — see the section note above.
+      disable_background_health_check: true
+      # An ON-DEMAND /health?model=… probe gets the same 300 s, for the same
+      # reason — see the section note. Without this it gets 60
+      # (litellm.constants.HEALTH_CHECK_TIMEOUT_SECONDS), which is a SEPARATE
+      # deadline from litellm_params.timeout above and is shorter than one clip.
+      health_check_timeout: 300
+      description: "Qwen-Image-2.1 via the OpenAI-compatible image adapter"
+
+  - model_name: image-sdxl-fast
+    litellm_params:
+      model: openai/image-sdxl-fast
+      api_base: http://box4:8189/v1
+      api_key: "not-required-on-lan"
+      timeout: 660           # the adapter's own 600 plus a minute of queue
+      num_retries: 0         # a render is not idempotent
+    model_info:
+      mode: image_generation
+      # No background render on this deployment — see the section note above.
+      disable_background_health_check: true
+      # An ON-DEMAND /health?model=… probe gets the same 300 s, for the same
+      # reason — see the section note. Without this it gets 60
+      # (litellm.constants.HEALTH_CHECK_TIMEOUT_SECONDS), which is a SEPARATE
+      # deadline from litellm_params.timeout above and is shorter than one clip.
+      health_check_timeout: 300
+      description: "SDXL (RealVisXL V5.0) + Lightning 8-step LoRA — fast drafts"
+
+  - model_name: image-logo
+    litellm_params:
+      model: openai/image-logo
+      api_base: http://box4:8189/v1
+      api_key: "not-required-on-lan"
+      timeout: 660           # the adapter's own 600 plus a minute of queue
+      num_retries: 0         # a render is not idempotent
+    model_info:
+      mode: image_generation
+      # No background render on this deployment — see the section note above.
+      disable_background_health_check: true
+      # An ON-DEMAND /health?model=… probe gets the same 300 s, for the same
+      # reason — see the section note. Without this it gets 60
+      # (litellm.constants.HEALTH_CHECK_TIMEOUT_SECONDS), which is a SEPARATE
+      # deadline from litellm_params.timeout above and is shorter than one clip.
+      health_check_timeout: 300
+      description: "SDXL + LogoRedmond V2 LoRA — logo design"
+
+  - model_name: image-icons
+    litellm_params:
+      model: openai/image-icons
+      api_base: http://box4:8189/v1
+      api_key: "not-required-on-lan"
+      timeout: 660           # the adapter's own 600 plus a minute of queue
+      num_retries: 0         # a render is not idempotent
+    model_info:
+      mode: image_generation
+      # No background render on this deployment — see the section note above.
+      disable_background_health_check: true
+      # An ON-DEMAND /health?model=… probe gets the same 300 s, for the same
+      # reason — see the section note. Without this it gets 60
+      # (litellm.constants.HEALTH_CHECK_TIMEOUT_SECONDS), which is a SEPARATE
+      # deadline from litellm_params.timeout above and is shorter than one clip.
+      health_check_timeout: 300
+      description: "SDXL + IconsRedmond LoRA — app/product icons"
+
+  - model_name: video
+    litellm_params:
+      model: openai/video
+      api_base: http://box4:8189/v1
+      api_key: "not-required-on-lan"
+      timeout: 660           # Measured: 640x384x33f ~20 s, 1280x704x121f ~163 s, plus up to one 720p clip of queue wait behind ComfyUI's single worker and ~10 s cold Wan load
+      num_retries: 0         # a render is not idempotent: a retry is a second job in a one-worker queue
+    model_info:
+      mode: image_generation # blocking path is POST /v1/images/generations, model=video; data[0].b64_json is an MP4, not a PNG
+      disable_background_health_check: true
+      health_check_timeout: 600 # matches the request timeout; a probe here RENDERS A CLIP, so do not run one casually
+      description: "Wan 2.2 TI2V-5B via the OpenAI-compatible adapter - text to video, MP4 in b64_json; size 640x384 (33f, default) or 1280x704 (121f)"
+
+# ---------------------------------------------------------------- routing
+router_settings:
+  routing_strategy: simple-shuffle
+  fallbacks:
+    - primary: ["primary-box3", "fallback"]
+  num_retries: 1
+  # THE single-point-of-failure mitigation: when the primary backend is unreachable,
+  # degrade to the local model rather than hard-erroring or queueing. The local
+  # machine's ~15 GB VRAM headroom is exactly this affordance.
+  # Do not keep hammering a backend that is down; recheck often enough that recovery
+  # is picked up within a minute without a restart.
+  cooldown_time: 30
+  allowed_fails: 2
+
+litellm_settings:
+  # No telemetry leaves the LAN.
+  telemetry: false
+  drop_params: true
+  # Prompts and completions are the most sensitive data here and there is no
+  # reason for them to be in the gateway's logs; per-request metadata still is.
+  turn_off_message_logging: true
+  request_timeout: 600
+  set_verbose: false
+  use_chat_completions_url_for_anthropic_messages: true
+  callbacks: ["w5_client_compat.handler"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  # Runtime backend registration, so a backend can flip healthy without a
+  # restart that drops live sessions.
+  store_model_in_db: true
+  # Per-user virtual keys: attributable request logs and revocation of one user without re-keying all.
+  allow_requests_on_db_unavailable: false
+
+  # Nothing routes on these results: `enable_health_check_routing` and
+  # `model_list_healthy_only` are both unset, and litellm only writes health state
+  # into the router cache when one of them is on (proxy_server.py
+  # `_write_health_state_to_router_cache`). The fallback chain in router_settings
+  # fires on real request failures + cooldown_time/allowed_fails, never on a probe,
+  # so turning this off does not weaken the primary failover path.
+  background_health_checks: false
+  health_check_interval: 300
+  health_check_concurrency: 4
+  # Deliberately NOT set (default false): it would extend
+  # disable_background_health_check to on-demand GET /health as well, which is
+  # exactly the probe we still want to be able to run.
+  # health_check_skip_disabled_background_models: false
+
+mcp_servers:
+  feiwa_kb:
+    url: http://127.0.0.1:8650/feiwa_kb/mcp
+    transport: http
+    description: "The project knowledge base, retrieval only, redacted, LAN-only"
+    static_headers:
+      x-feiwa-mcp-secret: os.environ/FEIWA_MCP_SECRET
+    extra_headers: ["cf-connecting-ip", "cf-ray"]
+    allowed_tools: ["kb_search"]
+    timeout: 90
+    max_concurrent_requests: 2
+  feiwa_image:
+    url: http://127.0.0.1:8650/feiwa_image/mcp
+    transport: http
+    description: "The image and video lanes through this gateway's /v1/images/generations"
+    static_headers:
+      x-feiwa-mcp-secret: os.environ/FEIWA_MCP_SECRET
+    extra_headers: ["cf-connecting-ip", "cf-ray"]
+    allowed_tools: ["image_lanes", "image_generate"]
+    timeout: 690
+    # The image backend has one queue: never more than one MCP render in flight
+    max_concurrent_requests: 1
+  feiwa_media:
+    url: http://127.0.0.1:8650/feiwa_media/mcp
+    transport: http
+    description: "omni: describe an image, audio (<= 399 s) or video (<= 120 s); long media as a job"
+    static_headers:
+      x-feiwa-mcp-secret: os.environ/FEIWA_MCP_SECRET
+    extra_headers: ["cf-connecting-ip", "cf-ray"]
+    allowed_tools: ["media_describe", "media_job_submit", "media_job_status"]
+    # omni's own route timeout is 1800 s (long video ingest is prefill-bound)
+    timeout: 1830
+    max_concurrent_requests: 2
+  feiwa_memory:
+    url: http://127.0.0.1:8650/feiwa_memory/mcp
+    transport: http
+    description: "One configured account's memory (FEIWA_MCP_MEMORY_ACCOUNT): recall current memories, remember one fact (tagged mcp:<key alias>); LAN-only"
+    static_headers:
+      x-feiwa-mcp-secret: os.environ/FEIWA_MCP_SECRET
+    extra_headers: ["cf-connecting-ip", "cf-ray"]
+    allowed_tools: ["memory_recall", "memory_remember"]
+    # a remember waits for the engine's flush (the upstream gives it 240 s: extraction on 8100, maybe adjudication)
+    timeout: 300
+    max_concurrent_requests: 2

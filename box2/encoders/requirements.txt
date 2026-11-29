@@ -1,0 +1,60 @@
+# Box 2 encoder services — the exact environment that was built and measured on
+# 2026-09-13. Recreate it OUTSIDE the repo, in a `venvs` directory beside the
+# checkout:
+#
+#   uv venv --python 3.12 ..\venvs\encoders
+#   $env:VIRTUAL_ENV="..\venvs\encoders"
+#   uv pip install --index-url https://download.pytorch.org/whl/cu132 torch==2.13.0+cu132
+#   uv pip install -r box2\encoders\requirements.txt
+#
+# TORCH IS INSTALLED FIRST AND FROM ITS OWN INDEX, and is therefore listed here
+# only as a comment — pip would otherwise resolve `torch` from PyPI, which is a
+# CPU-or-cu12x build. The platform requirement: CUDA 12.8 minimum for sm_120 —
+# install PyTorch last; dependency resolution otherwise pulls a build without
+# sm_120 kernels, which either errors or silently degrades. Same trap, opposite
+# ordering rule, because here torch is the only thing with a CUDA opinion.
+#
+#   torch==2.13.0+cu132   (https://download.pytorch.org/whl/cu132)
+#     Verified on this box: torch.cuda.get_device_capability() -> (12, 0),
+#     get_arch_list() includes sm_120, torch.version.cuda == '13.2', and a
+#     4096^3 bf16 matmul runs (24.1 TFLOP/s cold). cu132 on a CUDA-13.1 driver
+#     (592.27) is CUDA minor-version compatibility, and it is the same wheel line
+#     the WSL side of this box already runs (measurements.json wsl_torch_version).
+#
+# PYTHON 3.12, not the system 3.14: the cu132 wheel line publishes cp312 but the
+# 3.14 coverage is not there for the whole stack. `uv venv --python 3.12` fetches
+# its own CPython 3.12.12, so nothing on the box has to change.
+
+transformers==5.17.0
+tokenizers==0.23.2
+safetensors==0.8.0
+huggingface-hub==1.31.0
+hf-xet==1.6.0
+numpy==2.5.3
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic==2.13.5
+starlette==1.6.0
+
+# Pulled in as dependencies of the above; pinned so a rebuild is the same build.
+annotated-types==0.8.0
+anyio==4.15.1
+certifi==2026.7.22
+click==8.5.0
+colorama==0.4.6
+filelock==3.32.3
+fsspec==2026.7.0
+h11==0.16.0
+httptools==0.8.0
+idna==3.19
+jinja2==3.1.6
+markupsafe==3.0.3
+packaging==26.3
+pydantic-core==2.46.5
+python-dotenv==1.2.3
+pyyaml==6.0.3
+regex==2026.9.10
+tqdm==4.70.1
+typing-extensions==4.16.0
+watchfiles==1.2.0
+websockets==17.1

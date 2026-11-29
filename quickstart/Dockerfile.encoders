@@ -1,0 +1,27 @@
+# The encoders container: embedding + rerank, CPU by default.
+#
+# The export puts the module at box2/encoders; its requirements.txt pins the
+# CPU stack without torch (the running install keeps torch on its own index
+# for exactly this reason). The CPU wheel line from the pytorch index is the
+# quickstart default; the ENCODERS_DEVICE env var (cpu here) selects the
+# device at run time.
+
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.13.0+cpu"
+
+COPY box2/encoders/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+COPY box2/encoders/ /app/encoders/
+
+# /models is the model cache dir (ENCODERS_MODEL_DIR): first boot pulls the
+# two stock models into the named volume, later boots reuse them.
+ENV ENCODERS_MODEL_DIR=/models
+VOLUME /models
+
+EXPOSE 8300
+
+CMD ["python", "-m", "encoders.main"]
